@@ -1,0 +1,48 @@
+project:
+  name: "production-mlops-platform"
+  version: "0.1.0"
+  environment: "development"
+
+paths:
+  artifacts_dir: "artifacts"
+  logs_dir: "logs"
+  data_dir: "data"
+  raw_data_path: "data/raw/creditcard.csv"
+  processed_data_dir: "data/processed"
+  models_dir: "artifacts/models"
+
+data_ingestion:
+  source_url: "https://raw.githubusercontent.com/numenta/NAB/master/data/realKnownCause/ambient_temperature_system_failure.csv"
+  test_size: 0.2
+  random_state: 42
+
+data_validation:
+  max_missing_pct: 0.05
+  expected_columns:
+    - Time
+    - Amount
+    - Class
+
+feature_store:
+  repo_path: "feature_store"
+  entity_name: "transaction_id"
+
+training:
+  target_column: "Class"
+  model_type: "lightgbm"
+  hyperparameter_tuning:
+    n_trials: 20
+    timeout: 300
+    metric: "f1_weighted"
+
+experiment_tracking:
+  mlflow_tracking_uri: "http://localhost:5000"
+  experiment_name: "credit-fraud-detection"
+
+serving:
+  host: "0.0.0.0"
+  port: 8000
+  model_name: "fraud_detector"
+
+monitoring:
+  drift_share_threshold: 0.3

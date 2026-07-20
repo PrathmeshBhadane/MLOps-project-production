@@ -1,0 +1,66 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 1,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "title": "Total Inference Requests",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(prediction_requests_total)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Fraud Detections Count",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "expr": "fraud_detections_total",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Feature Drift Share Gauge",
+      "type": "gauge",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "expr": "feature_drift_share",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "p99 Inference Latency (ms)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 6 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(prediction_latency_seconds_bucket[5m])) by (le)) * 1000",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["mlops", "fraud-detection"],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "title": "Production MLOps Telemetry & Drift Dashboard"
+}

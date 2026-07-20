@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  # PostgreSQL Database for Feature Store & MLflow Metadata
+  postgres:
+    image: postgres:15-alpine
+    container_name: mlops_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: mlops_user
+      POSTGRES_PASSWORD: mlops_password
+      POSTGRES_DB: mlops_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlops_user -d mlops_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MLflow Tracking & Model Registry Server
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.8.0
+    container_name: mlops_mlflow
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - BACKEND_STORE_URI=postgresql://mlops_user:mlops_password@postgres:5432/mlops_db
+      - ARTIFACT_ROOT=/mlflow/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      mlflow server
+      --backend-store-uri postgresql://mlops_user:mlops_password@postgres:5432/mlops_db
+      --default-artifact-root /mlflow/artifacts
+      --host 0.0.0.0
+      --port 5000
+
+  # FastAPI Model Serving Microservice
+  prediction-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mlops_prediction_service
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - mlflow
+
+volumes:
+  postgres_data:
