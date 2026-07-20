@@ -1,4 +1,3 @@
-import sys
 import argparse
 from typing import List, Optional
 from src.utils.config import load_config

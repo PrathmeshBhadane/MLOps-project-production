@@ -40,7 +40,7 @@ class ModelEvaluator:
             cand_roc_auc = float(roc_auc_score(y_test, cand_probs))
             cand_f1 = float(f1_score(y_test, cand_preds, average="weighted", zero_division=0))
 
-            comparison_result = {
+            comparison_result: Dict[str, Any] = {
                 "candidate_metrics": {"roc_auc": cand_roc_auc, "f1_score": cand_f1},
                 "baseline_metrics": None,
                 "roc_auc_delta": cand_roc_auc,
