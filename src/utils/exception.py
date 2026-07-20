@@ -1,8 +1,8 @@
 import sys
-from typing import Optional, Type
+from typing import Optional, Any
 
 
-def format_error_message(error: Exception, error_detail: sys) -> str:
+def format_error_message(error: Exception, error_detail: Any) -> str:
     """
     Extracts precise file name, line number, and error message from sys.exc_info() or traceback.
     """
@@ -28,7 +28,7 @@ class MLOpsException(Exception):
     detailed error context across all services and pipelines.
     """
 
-    def __init__(self, error_message: str, error_detail: Optional[Type[sys]] = None):
+    def __init__(self, error_message: str, error_detail: Optional[Any] = None):
         super().__init__(error_message)
         if error_detail is not None and hasattr(error_detail, "exc_info"):
             self.error_message = format_error_message(
