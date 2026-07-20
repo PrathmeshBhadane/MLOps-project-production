@@ -1,6 +1,7 @@
+import sys
 import argparse
 from typing import List, Optional
-from src.utils.config import load_config
+from src.utils.config import load_config, Config
 from src.utils.logger import logger
 from src.data.ingestion import DataIngestion
 from src.data.validation import DataValidator
@@ -51,7 +52,7 @@ def run_cli(args: Optional[List[str]] = None) -> None:
     subparsers.add_parser("retrain", help="Trigger automated end-to-end retraining flow")
 
     parsed = parser.parse_args(args or sys.argv[1:])
-    config = load_config()
+    config: Config = load_config()
 
     if not parsed.command:
         parser.print_help()
